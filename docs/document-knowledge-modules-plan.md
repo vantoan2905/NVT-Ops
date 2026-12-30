@@ -1,4 +1,4 @@
-# EKE-Ops document and knowledge modules implementation plan
+# NVT-Ops document and knowledge modules implementation plan
 
 ## 1. Objective and scope
 
@@ -6,7 +6,7 @@ Deliver an authenticated enterprise document workflow where users can upload,
 classify, find, review, version, and ask questions about documents, then explore
 the relationships between accessible documents and entities.
 
-The five features belong to the existing [EKE-Ops architecture](../architecture.md)
+The five features belong to the existing [NVT-Ops architecture](../architecture.md)
 and extend the [main implementation plan](../PLAN.md). The first release targets
 the current development stack, with production identity integration included in
 the release criteria.
@@ -58,8 +58,8 @@ Pydantic, SQLAlchemy, Alembic, React, TypeScript and Vite stack.
 
 ```mermaid
 flowchart TD
-    UI[EKE-UI] --> API[FastAPI controllers]
-    MCP[EKE-MCP-Server] --> API
+    UI[NVT-UI] --> API[FastAPI controllers]
+    MCP[NVT-MCP-Server] --> API
     API --> AUTH[Session guard and trusted principal]
     AUTH --> APP[Application services and policy]
     APP --> LIB[Knowledge library and versioning]
@@ -67,9 +67,9 @@ flowchart TD
     APP --> GRAPH[Knowledge graph service]
     LIB --> JOB[Durable ingestion jobs]
     JOB --> WORKER[Background worker]
-    WORKER --> SDK[EKE-Skd]
-    SDK --> CORE[EKE-Core]
-    CORE --> OCR[EKE-Lib-local / EKE-Lib-APIs]
+    WORKER --> SDK[NVT-Skd]
+    SDK --> CORE[NVT-Core]
+    CORE --> OCR[NVT-Lib-local / NVT-Lib-APIs]
     WORKER --> SLM[Local SLM extraction]
     WORKER --> PG[(PostgreSQL)]
     LIB --> PG
@@ -84,13 +84,13 @@ flowchart TD
 
 | Repository | Responsibility |
 | --- | --- |
-| `EKE-UI` | Feature views, authenticated API clients, typed hooks, loading/error states and source navigation |
-| `EKE-Server` | HTTP contracts, business rules, application services, repositories, policy enforcement and orchestration |
-| `EKE-Infra` | PostgreSQL migrations, fixtures, Neo4j and worker infrastructure configuration |
-| `EKE-Skd`, `EKE-Core` | Reusable OCR orchestration and provider mode discovery |
-| `EKE-Lib-local`, `EKE-Lib-APIs` | Provider-specific OCR and structured recognition results |
-| `EKE-MCP-Server` | Authenticated tools delegating to the same Server API and forwarding the caller's token |
-| `EKE-Ops` | Compose integration, architecture documentation and consistent submodule pins |
+| `NVT-UI` | Feature views, authenticated API clients, typed hooks, loading/error states and source navigation |
+| `NVT-Server` | HTTP contracts, business rules, application services, repositories, policy enforcement and orchestration |
+| `NVT-Infra` | PostgreSQL migrations, fixtures, Neo4j and worker infrastructure configuration |
+| `NVT-Skd`, `NVT-Core` | Reusable OCR orchestration and provider mode discovery |
+| `NVT-Lib-local`, `NVT-Lib-APIs` | Provider-specific OCR and structured recognition results |
+| `NVT-MCP-Server` | Authenticated tools delegating to the same Server API and forwarding the caller's token |
+| `NVT-Ops` | Compose integration, architecture documentation and consistent submodule pins |
 
 ### Implementation conventions
 
@@ -126,7 +126,7 @@ The following is an incremental extension of the current packages. Existing
 public imports and endpoints remain supported as their implementations evolve.
 
 ```text
-EKE-Server/src/eke_ops/
+NVT-Server/src/nvt_ops/
   api/
     dependencies.py
     v1/router.py
@@ -253,9 +253,9 @@ tenant-isolation behavior form the starting point for the matrix.
 
 ## 4. Data design and processing lifecycle
 
-Extend `EKE-Infra/migrations/versions/` from the current `0008_ocr_images` head.
+Extend `NVT-Infra/migrations/versions/` from the current `0008_ocr_images` head.
 Use PostgreSQL as the canonical store and keep ORM mappings in
-`EKE-Server/src/eke_ops/infrastructure/database/models/`.
+`NVT-Server/src/nvt_ops/infrastructure/database/models/`.
 
 | Record | Proposed responsibility |
 | --- | --- |
@@ -472,7 +472,7 @@ versions and revoked permissions, and rejection of unsupported citations.
 - [ ] Add graph domain DTOs, a graph query port, an ingestion/projection service
   and a Neo4j adapter under the knowledge module. Use the shared
   retrieval adapter boundary for a later GraphRAG retriever.
-- [x] Introduce Neo4j in EKE-Infra when the graph milestone starts. Keep
+- [x] Introduce Neo4j in NVT-Infra when the graph milestone starts. Keep
   PostgreSQL as the canonical store for documents, source evidence and access.
 - [ ] Derive entities and relationships from reviewed structured fields and
   document chunks. Begin with organizations, people, projects, products and
@@ -559,7 +559,7 @@ Add feature-specific folders in the existing React application while preserving
 the navigation shell, shared authentication client and bilingual settings.
 
 ```text
-EKE-UI/src/
+NVT-UI/src/
   components/
     documents/
       DocumentLibrary.tsx
@@ -601,7 +601,7 @@ the signed-in account or authorization scope changes.
 | M3 | Immutable document revisions | Migration backfill, old citation resolution, compare/restore, concurrent publication tests |
 | M4 | Cited PDF chat | Scoped retrieval, local generation or extractive baseline, unsupported-evidence abstention and PDF citation navigation |
 | M5 | Authorized graph exploration | Neo4j rebuild, provenance checks, permission filtering, graph UI and evidence navigation |
-| Release | Integrated EKE-Ops workflow | Production identity integration, reproducible Compose startup, updated README/screenshots and verified root/submodule pins |
+| Release | Integrated NVT-Ops workflow | Production identity integration, reproducible Compose startup, updated README/screenshots and verified root/submodule pins |
 
 For each milestone:
 

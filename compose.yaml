@@ -1,18 +1,18 @@
 include:
-  - path: ./EKE-Infra/compose.yaml
-    env_file: ./EKE-Infra/.env
-  - path: ./EKE-Server/compose.yaml
-    env_file: ./EKE-Server/.env
-  - path: ./EKE-UI/compose.yaml
-    env_file: ./EKE-UI/.env
+  - path: ./NVT-Infra/compose.yaml
+    env_file: ./NVT-Infra/.env
+  - path: ./NVT-Server/compose.yaml
+    env_file: ./NVT-Server/.env
+  - path: ./NVT-UI/compose.yaml
+    env_file: ./NVT-UI/.env
 services:
   api:
-    networks: !override [eke-network, database-network]
+    networks: !override [nvt-network, database-network]
     depends_on:
       migrate:
         condition: service_completed_successfully
   worker:
-    networks: !override [eke-network, database-network]
+    networks: !override [nvt-network, database-network]
     depends_on:
       migrate:
         condition: service_completed_successfully

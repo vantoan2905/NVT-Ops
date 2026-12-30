@@ -2,16 +2,16 @@
 set -u
 
 base_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-projects=(EKE-UI EKE-Server EKE-Infra EKE-Core EKE-Lib-local EKE-Skd EKE-Lib-APIs EKE-MCP-Server)
+projects=(NVT-UI NVT-Server NVT-Infra NVT-Core NVT-Lib-local NVT-Skd NVT-Lib-APIs NVT-MCP-Server)
 
 usage() {
   cat <<'HELP'
 Usage: ./repo.sh <clone|status|fetch|update|push> <project|all>
 
 Projects:
-  EKE-UI (frontend), EKE-Server (backend), EKE-Infra (database),
-  EKE-Core (core), EKE-Lib-local (local), EKE-Skd (sdk),
-  EKE-Lib-APIs (api-lib), EKE-MCP-Server (mcp)
+  NVT-UI (frontend), NVT-Server (backend), NVT-Infra (database),
+  NVT-Core (core), NVT-Lib-local (local), NVT-Skd (sdk),
+  NVT-Lib-APIs (api-lib), NVT-MCP-Server (mcp)
 
 Commands:
   clone   Initialize a missing submodule at the commit recorded by the root.
@@ -34,14 +34,14 @@ command=$1
 case "$command" in clone|status|fetch|update|push) ;; *) usage >&2; exit 2 ;; esac
 case "$2" in
   all) selected=("${projects[@]}") ;;
-  EKE-UI|frontend|ui|fe) selected=(EKE-UI) ;;
-  EKE-Server|backend|be|server) selected=(EKE-Server) ;;
-  EKE-Infra|database|db) selected=(EKE-Infra) ;;
-  EKE-Core|ocr_core|core) selected=(EKE-Core) ;;
-  EKE-Lib-local|ocr_local_lib|local) selected=(EKE-Lib-local) ;;
-  EKE-Skd|ocr_skd|sdk|skd) selected=(EKE-Skd) ;;
-  EKE-Lib-APIs|ocr_api_lib|api-lib) selected=(EKE-Lib-APIs) ;;
-  EKE-MCP-Server|mcp_server|mcp) selected=(EKE-MCP-Server) ;;
+  NVT-UI|frontend|ui|fe) selected=(NVT-UI) ;;
+  NVT-Server|backend|be|server) selected=(NVT-Server) ;;
+  NVT-Infra|database|db) selected=(NVT-Infra) ;;
+  NVT-Core|ocr_core|core) selected=(NVT-Core) ;;
+  NVT-Lib-local|ocr_local_lib|local) selected=(NVT-Lib-local) ;;
+  NVT-Skd|ocr_skd|sdk|skd) selected=(NVT-Skd) ;;
+  NVT-Lib-APIs|ocr_api_lib|api-lib) selected=(NVT-Lib-APIs) ;;
+  NVT-MCP-Server|mcp_server|mcp) selected=(NVT-MCP-Server) ;;
   *) printf 'Unknown project: %s\n' "$2" >&2; usage >&2; exit 2 ;;
 esac
 

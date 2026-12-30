@@ -1,8 +1,8 @@
-# EKE Ops
+# NVT Ops
 
 **Enterprise Knowledge EvalOps** is a platform under development for building, securing and evaluating AI assistants over enterprise documents. It compares retrieval and agent approaches while enforcing access rules wherever knowledge is read or exposed.
 
-> **Status:** Phases 2–5 (retrieval, evaluation, agent, background runs, traces and the evaluation dashboard) are implemented; production authentication from Phase 1 remains. The API supports demo identity, permission-aware document reads, keyword search with cited extractive answers, image OCR and audit records. An MCP server exposes these as tools that act for the signed-in user. The OCR workspace converts PDFs and images through the Markdown API. The GPU Compose override enables local MinerU inference. Retrieval experiments run the demo dataset with `uv run eke-ops-eval` and report Recall@K, MRR, nDCG, citation quality and access violations. Search supports keyword, dense (Qdrant with local fastembed embeddings) and hybrid retrieval, and every dense candidate is rechecked against the access policy. A bounded knowledge agent (`/agent/ask`, MCP `ask_agent`) answers multi-part questions and may cite only evidence its tools returned for the user. Experiment runs can be queued for the worker. Every search, chat and agent request leaves an access-aware trace, and an evaluation dashboard compares runs per case. An ERP modelled on ERPNext covers the selling, buying, stock and accounting cycle: submittable documents, double-entry and stock ledgers, and financial reports (see [the backend README](EKE-Server/README.md#erp)). Production authentication is planned. See [PLAN.md](PLAN.md) and [architecture.md](architecture.md).
+> **Status:** Phases 2–5 (retrieval, evaluation, agent, background runs, traces and the evaluation dashboard) are implemented; production authentication from Phase 1 remains. The API supports demo identity, permission-aware document reads, keyword search with cited extractive answers, image OCR and audit records. An MCP server exposes these as tools that act for the signed-in user. The OCR workspace converts PDFs and images through the Markdown API. The GPU Compose override enables local MinerU inference. Retrieval experiments run the demo dataset with `uv run nvt-ops-eval` and report Recall@K, MRR, nDCG, citation quality and access violations. Search supports keyword, dense (Qdrant with local fastembed embeddings) and hybrid retrieval, and every dense candidate is rechecked against the access policy. A bounded knowledge agent (`/agent/ask`, MCP `ask_agent`) answers multi-part questions and may cite only evidence its tools returned for the user. Experiment runs can be queued for the worker. Every search, chat and agent request leaves an access-aware trace, and an evaluation dashboard compares runs per case. An ERP modelled on ERPNext covers the selling, buying, stock and accounting cycle: submittable documents, double-entry and stock ledgers, and financial reports (see [the backend README](NVT-Server/README.md#erp)). Production authentication is planned. See [PLAN.md](PLAN.md) and [architecture.md](architecture.md).
 
 ## Contents
 
@@ -29,7 +29,7 @@
 | **ERP** | **Evaluation** |
 | ![Submitted sales order with its next documents](docs/images/ui-erp.png) | ![Two retrieval runs compared metric by metric](docs/images/ui-evaluation.png) |
 
-These screenshots show the UI connected to FastAPI and an isolated PostgreSQL database containing synthetic documents and demo ERP records. The workspace navigation sits in a vertical sidebar on the right. See the [PDF OCR example](docs/images/ui-ocr.png), [PDF citation example](docs/images/ui-pdf-chat.png) and [full interface gallery](https://github.com/vantoan2905/EKE-UI/blob/dev/README.md#interface-preview).
+These screenshots show the UI connected to FastAPI and an isolated PostgreSQL database containing synthetic documents and demo ERP records. The workspace navigation sits in a vertical sidebar on the right. See the [PDF OCR example](docs/images/ui-ocr.png), [PDF citation example](docs/images/ui-pdf-chat.png) and [full interface gallery](https://github.com/vantoan2905/NVT-UI/blob/dev/README.md#interface-preview).
 
 ## Architecture
 
@@ -45,19 +45,19 @@ flowchart LR
     Agent([MCP client / AI agent])
 
     subgraph Product
-        UI[EKE-UI<br/>React workspace]
-        API[EKE-Server<br/>FastAPI]
-        DB[(EKE-Infra<br/>PostgreSQL)]
+        UI[NVT-UI<br/>React workspace]
+        API[NVT-Server<br/>FastAPI]
+        DB[(NVT-Infra<br/>PostgreSQL)]
     end
 
     subgraph OCR
-        SDK[EKE-Skd<br/>OCR SDK]
-        LOCAL[EKE-Lib-local<br/>Tesseract, PaddleOCR, Marker]
-        APIS[EKE-Lib-APIs<br/>remote OCR APIs]
-        CORE[EKE-Core<br/>OCR processing core]
+        SDK[NVT-Skd<br/>OCR SDK]
+        LOCAL[NVT-Lib-local<br/>Tesseract, PaddleOCR, Marker]
+        APIS[NVT-Lib-APIs<br/>remote OCR APIs]
+        CORE[NVT-Core<br/>OCR processing core]
     end
 
-    MCP[EKE-MCP-Server<br/>authorized tools]
+    MCP[NVT-MCP-Server<br/>authorized tools]
 
     Browser --> UI -->|"/api"| API --> DB
     SDK --> CORE --> LOCAL
@@ -79,7 +79,7 @@ Services and networks started by `docker compose up` in this repository. Ports a
 flowchart LR
     Browser([Browser])
 
-    subgraph EN["eke-network"]
+    subgraph EN["nvt-network"]
         FE["frontend<br/>static UI, proxies /api<br/>:5173 → 80"]
         API["api<br/>FastAPI<br/>:8000"]
     end
@@ -90,7 +90,7 @@ flowchart LR
         MIG["migrate<br/>Alembic migrations"]
     end
 
-    VOL[("volume<br/>eke-ops_postgres_data")]
+    VOL[("volume<br/>nvt-ops_postgres_data")]
 
     Browser -->|"http://127.0.0.1:5173"| FE
     Browser -->|"http://127.0.0.1:8000/docs"| API
@@ -117,7 +117,7 @@ flowchart TB
     SVC --> REPO["modules/*/repository"]
     REPO --> ORM["infrastructure/db<br/>SQLAlchemy models, session"]
     AUDIT --> ORM
-    ORM --> PG[("PostgreSQL<br/>eke_dev schema")]
+    ORM --> PG[("PostgreSQL<br/>nvt_dev schema")]
 
     subgraph MOD["modules"]
         CTRL
@@ -135,7 +135,7 @@ Authorization runs before any document text is loaded, and every decision is aud
 ```mermaid
 sequenceDiagram
     actor U as User
-    participant API as EKE-Server
+    participant API as NVT-Server
     participant G as JWT guard
     participant I as user module
     participant K as knowledge service
@@ -171,9 +171,9 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant App as Application
-    participant SDK as EKE-Skd
-    participant Core as EKE-Core
-    participant Lib as EKE-Lib-local
+    participant SDK as NVT-Skd
+    participant Core as NVT-Core
+    participant Lib as NVT-Lib-local
 
     alt Direct Python integration
         App->>Core: recognize(path)
@@ -216,34 +216,34 @@ This repository coordinates eight Git submodules. Each has its own source, histo
 
 | Directory | Role | Status |
 | --- | --- | --- |
-| [`EKE-UI`](https://github.com/vantoan2905/EKE-UI) | Frontend | React workspace for OCR, document review, cited chat, knowledge graphs and access management, and an authenticated workspace overview |
-| [`EKE-Server`](https://github.com/vantoan2905/EKE-Server) | Backend | FastAPI services for demo authentication, document authorization, cited answers (`/chat/ask`), OCR and structured extraction |
-| [`EKE-Infra`](https://github.com/vantoan2905/EKE-Infra) | Database | PostgreSQL service, migrations and mock data |
-| [`EKE-Lib-local`](https://github.com/vantoan2905/EKE-Lib-local) | Local OCR library | Tesseract, PaddleOCR and Marker with Markdown and JSON output |
-| [`EKE-Skd`](https://github.com/vantoan2905/EKE-Skd) | OCR SDK | Python access to EKE-Core, named cores, fallback, health checks and CLI |
-| [`EKE-Core`](https://github.com/vantoan2905/EKE-Core) | OCR core | Standalone Python module for local OCR and third-party providers |
-| [`EKE-Lib-APIs`](https://github.com/vantoan2905/EKE-Lib-APIs) | OCR API library | Not implemented |
-| [`EKE-MCP-Server`](https://github.com/vantoan2905/EKE-MCP-Server) | MCP server | Read-only MCP tools over the API, acting with each caller's own token |
+| [`NVT-UI`](https://github.com/vantoan2905/NVT-UI) | Frontend | React workspace for OCR, document review, cited chat, knowledge graphs and access management, and an authenticated workspace overview |
+| [`NVT-Server`](https://github.com/vantoan2905/NVT-Server) | Backend | FastAPI services for demo authentication, document authorization, cited answers (`/chat/ask`), OCR and structured extraction |
+| [`NVT-Infra`](https://github.com/vantoan2905/NVT-Infra) | Database | PostgreSQL service, migrations and mock data |
+| [`NVT-Lib-local`](https://github.com/vantoan2905/NVT-Lib-local) | Local OCR library | Tesseract, PaddleOCR and Marker with Markdown and JSON output |
+| [`NVT-Skd`](https://github.com/vantoan2905/NVT-Skd) | OCR SDK | Python access to NVT-Core, named cores, fallback, health checks and CLI |
+| [`NVT-Core`](https://github.com/vantoan2905/NVT-Core) | OCR core | Standalone Python module for local OCR and third-party providers |
+| [`NVT-Lib-APIs`](https://github.com/vantoan2905/NVT-Lib-APIs) | OCR API library | Not implemented |
+| [`NVT-MCP-Server`](https://github.com/vantoan2905/NVT-MCP-Server) | MCP server | Read-only MCP tools over the API, acting with each caller's own token |
 
 ## Get started
 
 ### Clone
 
 ```bash
-git clone --recurse-submodules https://github.com/vantoan2905/EKE-OpsSYS.git
-cd EKE-OpsSYS
+git clone --recurse-submodules https://github.com/vantoan2905/NVT-Ops.git
+cd NVT-Ops
 ```
 
 In an existing checkout, run `./repo.sh clone all` or `git submodule update --init --recursive`. Submodules are checked out at the recorded commits in detached HEAD state; switch to a branch inside a submodule before committing there (see [Branch workflow](#branch-workflow)).
 
 ### Run the full stack with Docker Compose
 
-Requires Docker Compose 2.24.4 or newer. Each service has its own Compose file and `.env`; the root Compose file includes EKE-Infra, the API and the UI.
+Requires Docker Compose 2.24.4 or newer. Each service has its own Compose file and `.env`; the root Compose file includes NVT-Infra, the API and the UI.
 
 ```bash
-cp EKE-Infra/.env.example EKE-Infra/.env
-cp EKE-Server/.env.example EKE-Server/.env
-cp EKE-UI/.env.example EKE-UI/.env
+cp NVT-Infra/.env.example NVT-Infra/.env
+cp NVT-Server/.env.example NVT-Server/.env
+cp NVT-UI/.env.example NVT-UI/.env
 docker compose up --build -d
 ```
 
@@ -255,28 +255,28 @@ For existing installations, keep your local files and add missing keys from each
 
 **Configuration that must match:**
 
-- Database credentials, database name and `DATABASE_NETWORK_NAME` in `EKE-Infra/.env` and `EKE-Server/.env`. `DATABASE_MIGRATION_URL` must use the same credentials.
+- Database credentials, database name and `DATABASE_NETWORK_NAME` in `NVT-Infra/.env` and `NVT-Server/.env`. `DATABASE_MIGRATION_URL` must use the same credentials.
 - `COMPOSE_DATABASE_URL` must be reachable from the API container.
-- `EKE_NETWORK_NAME` in the API, frontend and MCP server.
+- `NVT_NETWORK_NAME` in the API, frontend and MCP server.
 - Match `API_UPSTREAM` and `MCP_CONTAINER_API_URL` to `API_CONTAINER_PORT` for container traffic. Local clients use the published `API_PORT`.
 - Match the database port in `DATABASE_MIGRATION_URL` and `COMPOSE_DATABASE_URL` to `POSTGRES_CONTAINER_PORT`. Local clients use `POSTGRES_PORT`.
 
-Existing PostgreSQL volumes keep their original credentials. EKE-Infra keeps the existing `eke-ops_postgres_data` volume and applies its Alembic migrations after the database initializes. When the target database does not exist, initialization copies the legacy `eke_ops` database if one is available. Stop writers during the copy and back up important data first; the legacy database is kept but not synchronized. See [EKE-Infra](EKE-Infra/README.md).
+For an existing deployment, keep the PostgreSQL volume, credentials and URLs in the local environment files. Stop the old services, back up the database and apply migrations before starting the renamed services. New installations use `nvt-ops_postgres_data`. See the [database upgrade instructions](NVT-Infra/README.md). If dense retrieval is enabled, rebuild its new collection with `nvt-ops-index` before serving searches. The optional Neo4j projection populates the renamed labels and relationships from PostgreSQL on graph queries.
 
-To start services separately, run `docker compose up -d` in `EKE-Infra/`, wait for `migrate` to finish successfully, then start the backend and frontend. Stop one stack before starting the same services through another Compose project.
+To start services separately, run `docker compose up -d` in `NVT-Infra/`, wait for `migrate` to finish successfully, then start the backend and frontend. Stop one stack before starting the same services through another Compose project.
 
 ### Run the UI on its own
 
 Requires Node.js 20.19+ or 22.12+ and npm.
 
 ```bash
-cd EKE-UI
+cd NVT-UI
 cp .env.example .env
 npm install
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173> or the address Vite prints. Start the API for registration and sign-in. Vite forwards `/api` to `VITE_API_PROXY_TARGET` in `EKE-UI/.env`. Accounts from the earlier browser-only demo must be registered again.
+Open <http://127.0.0.1:5173> or the address Vite prints. Start the API for registration and sign-in. Vite forwards `/api` to `VITE_API_PROXY_TARGET` in `NVT-UI/.env`. Accounts from the earlier browser-only demo must be registered again.
 
 Use **Knowledge assistant** to ask questions about authorized documents and open their citations. Search or export the current session transcript. The workspace overview reads account membership and document counts from the server. A newly registered account needs an organization membership for document access. Open a published revision in **Chat with PDF** for revision-scoped questions.
 
@@ -285,7 +285,7 @@ The header lets you switch between English and Vietnamese, change the theme and 
 The **OCR workspace** shows a document preview next to editable Markdown. It accepts local PDF, PNG, JPEG and WebP files up to 25 MB, and the text can be copied or exported. Selecting a file previews it locally. Run OCR uploads the file to the authenticated backend. Both PDFs and images use the Markdown API. The **OCR model** dropdown lists the engines registered in Core through the SDK and API. To enable real OCR with MinerU on an NVIDIA GPU, start the stack with the GPU override.
 
 ```bash
-docker compose -f compose.yaml -f EKE-Server/compose.gpu.yaml up -d --build
+docker compose -f compose.yaml -f NVT-Server/compose.gpu.yaml up -d --build
 ```
 
 The result footer shows `mineru` and the page count. The default Compose setup uses the mock Markdown engine and labels its output **Sample result**.
@@ -296,10 +296,10 @@ Fields with PDF source coordinates can be selected to highlight their source
 on the document. Enable the optional Qwen3-1.7B CPU service alongside MinerU:
 
 ```bash
-docker compose -f compose.yaml -f EKE-Server/compose.gpu.yaml -f EKE-Server/compose.slm.yaml up -d --build
+docker compose -f compose.yaml -f NVT-Server/compose.gpu.yaml -f NVT-Server/compose.slm.yaml up -d --build
 ```
 
-See the [backend extraction setup](EKE-Server/README.md#local-slm-information-extraction) for model configuration and the extraction API.
+See the [backend extraction setup](NVT-Server/README.md#local-slm-information-extraction) for model configuration and the extraction API.
 
 ### Document and knowledge workflows
 
@@ -311,12 +311,12 @@ To verify an invoice total, run OCR and select the amount in **Markdown** or **S
 - **Knowledge Graph** — explore relationships derived from authorized document metadata and evidence-backed extraction fields. Search entities and open supporting documents.
 - **Access Management** — assign registered accounts to an organization, manage membership roles and scopes, and restrict documents to selected users. All knowledge requests use server-resolved access policies.
 
-The root Compose stack starts the ingestion worker after migrations complete. Existing local demo accounts require an organization membership. Follow the [backend membership setup](EKE-Server/README.md#development-memberships) to link the first fixture administrator, then use Access Management.
+The root Compose stack starts the ingestion worker after migrations complete. Existing local demo accounts require an organization membership. Follow the [backend membership setup](NVT-Server/README.md#development-memberships) to link the first fixture administrator, then use Access Management.
 
 To enable the optional Neo4j projection, set `NEO4J_PASSWORD` in the shell environment and add the graph override to the stack:
 
 ```bash
-docker compose -f compose.yaml -f EKE-Server/compose.gpu.yaml -f EKE-Server/compose.slm.yaml -f EKE-Infra/compose.graph.yaml up -d --build
+docker compose -f compose.yaml -f NVT-Server/compose.gpu.yaml -f NVT-Server/compose.slm.yaml -f NVT-Infra/compose.graph.yaml up -d --build
 ```
 
 See the [document and knowledge modules plan](docs/document-knowledge-modules-plan.md) for the implementation status, architecture and outstanding release work.
@@ -326,33 +326,33 @@ See the [document and knowledge modules plan](docs/document-knowledge-modules-pl
 Start PostgreSQL with the root Compose setup or use an existing server, then:
 
 ```bash
-cd EKE-Server
+cd NVT-Server
 cp .env.example .env
 uv sync
-uv run --env-file .env uvicorn eke_ops.main:app --reload
+uv run --env-file .env uvicorn nvt_ops.main:app --reload
 ```
 
-Run `uv run python -m eke_ops.worker` from `EKE-Server` in another terminal to process document ingestion jobs using the same `.env` configuration.
+Run `uv run python -m nvt_ops.worker` from `NVT-Server` in another terminal to process document ingestion jobs using the same `.env` configuration.
 
-`DATABASE_URL` uses SQLAlchemy's `postgresql+psycopg://` form and must be reachable from the backend process. Health is at <http://127.0.0.1:8000/health> and Swagger at <http://127.0.0.1:8000/docs>. For cross-origin browser access set `CORS_ALLOWED_ORIGINS`, or route `/api` through a same-origin proxy. See the [backend README](https://github.com/vantoan2905/EKE-Server/blob/dev/README.md) for container deployment.
+`DATABASE_URL` uses SQLAlchemy's `postgresql+psycopg://` form and must be reachable from the backend process. Health is at <http://127.0.0.1:8000/health> and Swagger at <http://127.0.0.1:8000/docs>. For cross-origin browser access set `CORS_ALLOWED_ORIGINS`, or route `/api` through a same-origin proxy. See the [backend README](https://github.com/vantoan2905/NVT-Server/blob/dev/README.md) for container deployment.
 
 ### Connect an MCP client
 
-[EKE-MCP-Server](EKE-MCP-Server/README.md) exposes `whoami`, `list_documents`, `read_document`, `ask` and `recognize_image`. It calls the API with the user's own token, so results are limited to what that user may read and every access is audited. Log in to get a token, then run it over stdio for one user:
+[NVT-MCP-Server](NVT-MCP-Server/README.md) exposes `whoami`, `list_documents`, `read_document`, `ask` and `recognize_image`. It calls the API with the user's own token, so results are limited to what that user may read and every access is audited. Log in to get a token, then run it over stdio for one user:
 
 ```bash
-cd EKE-MCP-Server
+cd NVT-MCP-Server
 cp -n .env.example .env
-# Set EKE_API_URL and EKE_API_TOKEN in .env.
+# Set NVT_API_URL and NVT_API_TOKEN in .env.
 uv sync --locked
-uv run eke-mcp-server
+uv run nvt-mcp-server
 ```
 
-Or serve several users over streamable HTTP at `http://127.0.0.1:8100/mcp`, each sending `Authorization: Bearer <token>`: set `EKE_MCP_TRANSPORT=streamable-http`, or run `docker compose up -d` in `EKE-MCP-Server/` next to the stack. See its README for client setup.
+Or serve several users over streamable HTTP at `http://127.0.0.1:8100/mcp`, each sending `Authorization: Bearer <token>`: set `NVT_MCP_TRANSPORT=streamable-http`, or run `docker compose up -d` in `NVT-MCP-Server/` next to the stack. See its README for client setup.
 
 ## Chat load test
 
-On December 26, 2026, the client sent authenticated requests to `POST /api/v1/chat/ask` over loopback on an Intel Core i7-13620H running WSL2. EKE-Server ran one Uvicorn worker with PostgreSQL 16.16. The local SLM used Qwen3-1.7B Q8_0 with four CPU threads and one inference slot.
+On December 26, 2026, the client sent authenticated requests to `POST /api/v1/chat/ask` over loopback on an Intel Core i7-13620H running WSL2. NVT-Server ran one Uvicorn worker with PostgreSQL 16.16. The local SLM used Qwen3-1.7B Q8_0 with four CPU threads and one inference slot.
 
 The client repeated the Atlas budget question using one account, keyword retrieval and the demo dataset of 12 documents and 20 chunks. Each client sent its next request as soon as its previous request finished. A valid response returned HTTP 200 with the requested answer mode and cited the expected budget chunk. For the SLM, the answer also had to contain the correct amount.
 
@@ -377,23 +377,23 @@ The client repeated the Atlas budget question using one account, keyword retriev
 | Local SLM | 4 | 22.08 | 18/18 | 0.82 | 5.41 |
 | Local SLM | 8 | 27.32 | 21/21 | 0.77 | 10.57 |
 
-These figures apply to a repeated question on a small dataset with a warmed model. OpenAI capacity remains unmeasured. Its single probe returned HTTP 503 from EKE-Server after the provider returned HTTP 429 with `credit_balance_exhausted`.
+These figures apply to a repeated question on a small dataset with a warmed model. OpenAI capacity remains unmeasured. Its single probe returned HTTP 503 from NVT-Server after the provider returned HTTP 429 with `credit_balance_exhausted`.
 
 Download the per-request timings, status codes and run summaries for the [local SLM](docs/benchmarks/chat-slm-2026-12-26.zip) and [extractive and OpenAI tests](docs/benchmarks/chat-load-2026-12-26.zip).
 
 ## OCR libraries
 
-Applications can import [EKE-Core](EKE-Core/README.md) directly or use
-[EKE-Skd](EKE-Skd/README.md). Core routes images and PDFs to
-[EKE-Lib-local](EKE-Lib-local/README.md) and supports installed third-party
+Applications can import [NVT-Core](NVT-Core/README.md) directly or use
+[NVT-Skd](NVT-Skd/README.md). Core routes images and PDFs to
+[NVT-Lib-local](NVT-Lib-local/README.md) and supports installed third-party
 providers. Read `result.md` and `result.json` after one recognition call.
 
 ```bash
-python -m pip install ./EKE-Lib-local ./EKE-Core
+python -m pip install ./NVT-Lib-local ./NVT-Core
 ```
 
 ```python
-from eke_ocr_core import recognize
+from nvt_ocr_core import recognize
 
 result = recognize("page.png")
 print(result.md)
@@ -402,17 +402,17 @@ print(result.json)
 
 For multiple providers, the SDK's `CoreManager` reads named configurations
 from TOML and supports fallback, health checks and usage statistics. See the
-[SDK examples](EKE-Skd/README.md#manage-several-cores) for the Python and CLI workflows.
+[SDK examples](NVT-Skd/README.md#manage-several-cores) for the Python and CLI workflows.
 
 The API's `POST /api/v1/ocr/recognize` accepts images and keeps its existing
 flat JSON response. Python applications can process PDFs through Core or the SDK.
 
-Install Tesseract and its language data separately; install PaddleOCR with the `eke-ocr-local[paddle]` extra. Known limitations, from tests with real models:
+Install Tesseract and its language data separately; install PaddleOCR with the `nvt-ocr-local[paddle]` extra. Known limitations, from tests with real models:
 
 - PaddlePaddle 3.x fails on CPU unless the core sets `enable_mkldnn = false`.
 - PaddleOCR's recognition models lack Vietnamese letters with two diacritics, such as ễ, ổ and ộ, and drop them while still reporting high confidence. Use Tesseract with `vie` for Vietnamese text.
 
-The SDK does not check who may read a document. Its caller must authenticate the request and pass only trusted files; the API does this for uploaded images. See the [EKE-Skd README](EKE-Skd/README.md) and [EKE-Lib-local README](EKE-Lib-local/README.md).
+The SDK does not check who may read a document. Its caller must authenticate the request and pass only trusted files; the API does this for uploaded images. See the [NVT-Skd README](NVT-Skd/README.md) and [NVT-Lib-local README](NVT-Lib-local/README.md).
 
 ## Demo authentication and document access
 
@@ -421,9 +421,9 @@ The versioned API is under `/api/v1`, for example `POST /api/v1/auth/login` and 
 The authenticated `POST /api/v1/chat/ask` endpoint uses LangGraph to retrieve authorized excerpts and return them with citations. **Knowledge assistant** and **Chat with PDF** call the unversioned `POST /chat/ask` route through the configured API base. Each answer uses the selected server model and authorized document evidence.
 
 To enable ChatGPT for chat, set `CHAT_DEFAULT_MODE=openai`,
-`OPENAI_API_KEY` and `OPENAI_MODEL` in `EKE-Server/.env`.
+`OPENAI_API_KEY` and `OPENAI_MODEL` in `NVT-Server/.env`.
 The UI's automatic mode uses the configured provider. See the
-[OpenAI chat setup](EKE-Server/README.md#chatgpt-via-openai).
+[OpenAI chat setup](NVT-Server/README.md#chatgpt-via-openai).
 
 ### Accounts and tokens
 
@@ -440,7 +440,7 @@ Compose enables demo authentication; elsewhere set `ENABLE_DEMO_AUTH=true`. Set 
 Endpoints require a valid JWT by default. Registration, login and health are public. To make another route public, put `@public` below the FastAPI route decorator:
 
 ```python
-from eke_ops.infrastructure.auth.guard import public
+from nvt_ops.infrastructure.auth.guard import public
 
 @app.get("/example")
 @public
@@ -456,48 +456,48 @@ Compose enables this with `ENABLE_DEMO_PASSWORD_RESET=true`; it is off by defaul
 
 ### Document access (Phase 1)
 
-Accounts live in `eke_dev.accounts` and sessions in `eke_dev.account_sessions`. `accounts.user_id` links an account to a row in `eke_dev.users`, which holds the organization, role, departments and projects used for document authorization. Self-registration cannot choose that identity; an operator links it. For example, after [loading the mock data](#mock-data):
+Accounts live in `nvt_dev.accounts` and sessions in `nvt_dev.account_sessions`. `accounts.user_id` links an account to a row in `nvt_dev.users`, which holds the organization, role, departments and projects used for document authorization. Self-registration cannot choose that identity; an operator links it. For example, after [loading the mock data](#mock-data):
 
 ```sql
-UPDATE eke_dev.accounts SET user_id = 'user-fin' WHERE email = 'demo@example.com';
+UPDATE nvt_dev.accounts SET user_id = 'user-fin' WHERE email = 'demo@example.com';
 ```
 
-Log in as that account and send `Authorization: Bearer <token>` to `/documents`. The server resolves the linked user and applies document policy; an account without a linked identity receives 403. Each read decision is recorded in `eke_dev.audit_events`. The old `X-Demo-User` header is ignored. Production OIDC authentication is not implemented.
+Log in as that account and send `Authorization: Bearer <token>` to `/documents`. The server resolves the linked user and applies document policy; an account without a linked identity receives 403. Each read decision is recorded in `nvt_dev.audit_events`. The old `X-Demo-User` header is ignored. Production OIDC authentication is not implemented.
 
 ## Mock data
 
-[`EKE-Infra/mock_data/demo.json`](EKE-Infra/mock_data/demo.json) contains synthetic organizations, users, access-scoped document chunks, evaluation cases and an example experiment run. It covers two tenants and three projects, with Engineering, Finance, Operations and Security records. Four cases ask the same Atlas question as an Engineering user, a Finance user, a cross-functional user and a user from another tenant; the other cases cover project- and department-specific questions. Each case lists only the evidence that user may read. All names and contents are invented, and the application does not load them automatically.
+[`NVT-Infra/mock_data/demo.json`](NVT-Infra/mock_data/demo.json) contains synthetic organizations, users, access-scoped document chunks, evaluation cases and an example experiment run. It covers two tenants and three projects, with Engineering, Finance, Operations and Security records. Four cases ask the same Atlas question as an Engineering user, a Finance user, a cross-functional user and a user from another tenant; the other cases cover project- and department-specific questions. Each case lists only the evidence that user may read. All names and contents are invented, and the application does not load them automatically.
 
 Load it into the migrated database. Seeding updates rows with the same fixture IDs.
 
 ```bash
 # With Docker Compose
 docker compose run --rm --no-deps migrate python mock_data/seed.py \
-  | docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U eke_ops -d eke_ops_dev
+  | docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U nvt_ops -d nvt_ops_dev
 
 # With a local psql (libpq URL, not the SQLAlchemy form)
-export PSQL_DATABASE_URL=postgresql://eke_ops:eke_ops@localhost:5433/eke_ops_dev
+export PSQL_DATABASE_URL=postgresql://nvt_ops:nvt_ops@localhost:5433/nvt_ops_dev
 docker compose run --rm migrate
-python EKE-Infra/mock_data/seed.py | psql -X -v ON_ERROR_STOP=1 "$PSQL_DATABASE_URL"
-psql -X "$PSQL_DATABASE_URL" -c 'SELECT count(*) FROM eke_dev.document_chunks;'
+python NVT-Infra/mock_data/seed.py | psql -X -v ON_ERROR_STOP=1 "$PSQL_DATABASE_URL"
+psql -X "$PSQL_DATABASE_URL" -c 'SELECT count(*) FROM nvt_dev.document_chunks;'
 ```
 
-The tables live in the `eke_dev` schema. For example, the chunks the Engineering user can read:
+The tables live in the `nvt_dev` schema. For example, the chunks the Engineering user can read:
 
 ```sql
-SELECT chunk_id, text FROM eke_dev.authorized_chunks WHERE user_id = 'user-eng';
+SELECT chunk_id, text FROM nvt_dev.authorized_chunks WHERE user_id = 'user-eng';
 ```
 
 The view shows tenant, project and department filtering. It does not enforce classification or role permissions and does not replace application authorization. The migration creates the same tables as `mock_data/schema.sql`; use `docker compose run --rm migrate` for application setup and keep `schema.sql` as a standalone fixture helper.
 
 ### Large generated data
 
-[`EKE-Infra/mock_data/generate.py`](EKE-Infra/mock_data/generate.py) builds larger synthetic datasets with the same tables, for load tests and tests with many users. It uses only the standard library, produces the same output for the same `--seed`, and fails if any expected evidence breaks the access rule used by `authorized_chunks`.
+[`NVT-Infra/mock_data/generate.py`](NVT-Infra/mock_data/generate.py) builds larger synthetic datasets with the same tables, for load tests and tests with many users. It uses only the standard library, produces the same output for the same `--seed`, and fails if any expected evidence breaks the access rule used by `authorized_chunks`.
 
 ```bash
-python EKE-Infra/mock_data/generate.py --scale large        # small | medium | large | xlarge
+python NVT-Infra/mock_data/generate.py --scale large        # small | medium | large | xlarge
 docker compose run --rm migrate
-psql -X -v ON_ERROR_STOP=1 "$PSQL_DATABASE_URL" -f EKE-Infra/mock_data/generated/large/load.sql
+psql -X -v ON_ERROR_STOP=1 "$PSQL_DATABASE_URL" -f NVT-Infra/mock_data/generated/large/load.sql
 ```
 
 | Scale | Orgs | Users | Documents | Eval cases | Experiment results |
@@ -507,7 +507,7 @@ psql -X -v ON_ERROR_STOP=1 "$PSQL_DATABASE_URL" -f EKE-Infra/mock_data/generated
 | large | 10 | 10,000 | 25,000 (~52k chunks) | 10,000 | 80,000 |
 | xlarge | 20 | 100,000 | 100,000 | 40,000 | 320,000 |
 
-Override sizes with `--orgs`, `--users-per-org`, `--docs-per-org`, `--cases-per-org` or `--runs-per-config`. Output goes to `EKE-Infra/mock_data/generated/<scale>/`, which Git ignores:
+Override sizes with `--orgs`, `--users-per-org`, `--docs-per-org`, `--cases-per-org` or `--runs-per-config`. Output goes to `NVT-Infra/mock_data/generated/<scale>/`, which Git ignores:
 
 - `fixture.json` has the same records as `demo.json`, except that `evaluation_datasets` and `experiments` are lists and each experiment has a `runs` list. Each case also has `case_type` (`authorized`, `denied`, `cross_tenant` or `compound`) and `target_chunk_ids`, the chunks that answer the question whether or not the user may read them.
 - `load.sql` uses `COPY` and replaces every row whose ID starts with `gen-`, so it can be loaded next to the demo fixture and reloaded safely.
@@ -523,8 +523,8 @@ Every repository uses `master` as the stable, default branch and `dev` for integ
 After a submodule changes, commit its new pointer in this repository so others get the same version:
 
 ```bash
-git add EKE-Skd
-git commit -m "Update EKE-Skd"
+git add NVT-Skd
+git commit -m "Update NVT-Skd"
 ```
 
 ### repo.sh
@@ -588,7 +588,7 @@ The original feature IDs map to these phases:
 
 ### Evaluation
 
-Experiments run different retrieval and agent configurations against the same versioned dataset. Retrieval metrics (Recall@K, MRR, nDCG) and citation precision and recall are implemented; see [the backend README](EKE-Server/README.md#evaluation-and-experiments). Answer correctness, key facts and faithfulness are checked lexically. Each run keeps its configuration, dataset version, evaluator version, latency, token usage and cost estimate.
+Experiments run different retrieval and agent configurations against the same versioned dataset. Retrieval metrics (Recall@K, MRR, nDCG) and citation precision and recall are implemented; see [the backend README](NVT-Server/README.md#evaluation-and-experiments). Answer correctness, key facts and faithfulness are checked lexically. Each run keeps its configuration, dataset version, evaluator version, latency, token usage and cost estimate.
 
 For access-controlled retrieval, Recall@K is measured against the **authorized relevant evidence** for that user, so a system does not lose credit for excluding documents the user may not see.
 
@@ -598,12 +598,12 @@ Ask the same cross-functional question as an Engineering user, a Finance user an
 
 From a fresh checkout:
 
-1. Start the stack with Qdrant: copy the three `.env.example` files as in [Run the full stack](#run-the-full-stack-with-docker-compose), then run `docker compose -f compose.yaml -f EKE-Infra/compose.qdrant.yaml up --build -d`.
+1. Start the stack with Qdrant: copy the three `.env.example` files as in [Run the full stack](#run-the-full-stack-with-docker-compose), then run `docker compose -f compose.yaml -f NVT-Infra/compose.qdrant.yaml up --build -d`.
 2. Load the Atlas fixture as described in [Mock data](#mock-data).
-3. Build the vector index: `docker compose exec api eke-ops-index`.
+3. Build the vector index: `docker compose exec api nvt-ops-index`.
 4. Sign in as each demo user (see [Accounts and tokens](#accounts-and-tokens)) and ask *"When is the Atlas pilot release, and what is its approved budget?"* through `POST /api/v1/agent/ask`. `user-eng` (Engineering) gets the release date, 15 March 2027, and is told the budget is not available. `user-fin` (Finance) gets the reverse. `user-cross` (both departments) gets both answers, each with its own citation. `user-other` (another project) gets an abstention.
-5. As an Evaluator or Organization Admin, compare configurations: `docker compose exec api eke-ops-eval` prints the table and exits non-zero on any access violation. Alternatively, start runs with `"background": true` and let the worker execute them.
-6. Compare two runs per case in the evaluation dashboard (`EvaluationDashboard` in EKE-UI), and inspect allowed and denied requests with `GET /api/v1/traces` and `GET /api/v1/observability/summary`.
+5. As an Evaluator or Organization Admin, compare configurations: `docker compose exec api nvt-ops-eval` prints the table and exits non-zero on any access violation. Alternatively, start runs with `"background": true` and let the worker execute them.
+6. Compare two runs per case in the evaluation dashboard (`EvaluationDashboard` in NVT-UI), and inspect allowed and denied requests with `GET /api/v1/traces` and `GET /api/v1/observability/summary`.
 
 ## Contributing
 

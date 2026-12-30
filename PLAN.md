@@ -1,10 +1,10 @@
-# EKE Ops implementation plan
+# NVT Ops implementation plan
 
 ## Goal
 
 Build a reproducible demo that ingests enterprise documents, answers questions from evidence each user may access, and compares retrieval and answer quality across configurations. The first release should make tenant isolation and access decisions visible in tests, citations, audit records, and experiment results.
 
-This plan builds on [README.md](README.md), [architecture.md](architecture.md), and the synthetic fixture in [EKE-Infra/mock_data/demo.json](EKE-Infra/mock_data/demo.json). The repository contains a runnable API and frontend; the Python CLI remains a placeholder.
+This plan builds on [README.md](README.md), [architecture.md](architecture.md), and the synthetic fixture in [NVT-Infra/mock_data/demo.json](NVT-Infra/mock_data/demo.json). The repository contains a runnable API and frontend; the Python CLI remains a placeholder.
 
 The [document and knowledge modules implementation plan](docs/document-knowledge-modules-plan.md)
 details Access Management, Document Library, Document Versioning, Chat with PDF,
@@ -13,7 +13,7 @@ identity, ingestion, retrieval, and graph phases below into executable milestone
 
 ## Guiding decisions
 
-- Keep one FastAPI application with feature modules under `EKE-Server/src/eke_ops/modules/`. Run MCP and background workers as separate processes that call the same application services.
+- Keep one FastAPI application with feature modules under `NVT-Server/src/nvt_ops/modules/`. Run MCP and background workers as separate processes that call the same application services.
 - PostgreSQL is the source of truth for users, documents, versions, datasets, runs, and audit events. Qdrant and other search indexes are rebuildable projections.
 - Resolve user and tenant from verified identity. Apply role permissions and resource rules before text enters search results, model context, citations, traces, or exports. Direct calls to MCP tools must use the same checks.
 - Keep retrieval behind a small `Retriever` interface so keyword, dense, and hybrid implementations can be compared with the same input and output types.
@@ -48,7 +48,7 @@ Implemented: `POST /search` with keyword, dense (Qdrant) and hybrid (RRF)
 retrievers behind one interface. Dense candidates are filtered by access payload
 and rechecked in PostgreSQL. Local fastembed, OpenAI and hashing embedders are
 available, with one collection per model. Index sync runs after publish,
-restore, access changes and archive, and `eke-ops-index` rebuilds the index.
+restore, access changes and archive, and `nvt-ops-index` rebuilds the index.
 Retriever versions and fusion details are returned in hit metadata. Upload,
 versioning and deterministic `{version_id}:{block}` chunk IDs predate this phase.
 On the demo dataset with `BAAI/bge-small-en-v1.5`, dense retrieval reaches
@@ -71,7 +71,7 @@ outbox for syncs that fail.
 
 Implemented: the dataset checksum and validation, the synchronous runner,
 Recall@K, MRR, nDCG, citation precision and recall, abstention accuracy, access-violation
-detection, the experiment API, and the `uv run eke-ops-eval` command. Still open: a worker for large jobs, token usage from model answers,
+detection, the experiment API, and the `uv run nvt-ops-eval` command. Still open: a worker for large jobs, token usage from model answers,
 and database-enforced dataset immutability (runs detect changes through the checksum).
 
 **Build**
@@ -119,7 +119,7 @@ Implemented:
 - The queue is PostgreSQL (`SELECT … FOR UPDATE SKIP LOCKED` plus `LISTEN/NOTIFY`), not Redis. This deviates from the plan because ingestion already used a PostgreSQL job table, and it means one fewer service. Leases and attempt counters let another worker recover a run when its worker dies.
 - A trace for each search, chat and agent request, covering outcome, latency, tokens, chunk IDs and agent steps. Traces never hold document text.
 - `/traces` and `/observability/summary`. Organization scope needs `trace:read` and is audited. Other users' questions and chunk IDs the viewer may not read are redacted.
-- An evaluation dashboard in EKE-UI (`src/components/evaluation`): experiments, background runs with live status, a per-case comparison of two runs with access violations highlighted, and the request summary. It is built with React/Vite instead of Next.js to match the existing UI. It is not yet linked from the navigation.
+- An evaluation dashboard in NVT-UI (`src/components/evaluation`): experiments, background runs with live status, a per-case comparison of two runs with access violations highlighted, and the request summary. It is built with React/Vite instead of Next.js to match the existing UI. It is not yet linked from the navigation.
 - Integration tests for background runs and trace visibility.
 
 Still open:
@@ -138,7 +138,7 @@ Still open:
 
 ## ERP extension — Core trade cycle (implemented)
 
-The ERP is modelled on ERPNext and lives in EKE-Server's `erp` module. It
+The ERP is modelled on ERPNext and lives in NVT-Server's `erp` module. It
 reuses the platform's identity, tenancy and audit log.
 
 Implemented:
@@ -151,7 +151,7 @@ Implemented:
 - Perpetual inventory with moving-average valuation and double-entry ledger postings. Every voucher is checked to balance, and cancellation mirrors its postings exactly.
 - Permissions per module (`selling`, `buying`, `stock`, `accounts`) and four new ERP roles.
 - Financial and stock reports.
-- An ERP workspace in EKE-UI (`src/components/erp`). It is not yet linked from the navigation.
+- An ERP workspace in NVT-UI (`src/components/erp`). It is not yet linked from the navigation.
 
 Next slices, in order:
 

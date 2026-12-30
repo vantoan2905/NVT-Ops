@@ -1,32 +1,32 @@
 [submodule "frontend"]
-	path = EKE-UI
-	url = https://github.com/vantoan2905/EKE-UI.git
+	path = NVT-UI
+	url = https://github.com/vantoan2905/NVT-UI.git
 	branch = dev
 [submodule "backend"]
-	path = EKE-Server
-	url = https://github.com/vantoan2905/EKE-Server.git
+	path = NVT-Server
+	url = https://github.com/vantoan2905/NVT-Server.git
 	branch = dev
 [submodule "ocr_core"]
-	path = EKE-Core
-	url = https://github.com/vantoan2905/EKE-Core.git
+	path = NVT-Core
+	url = https://github.com/vantoan2905/NVT-Core.git
 	branch = dev
 [submodule "ocr_local_lib"]
-	path = EKE-Lib-local
-	url = https://github.com/vantoan2905/EKE-Lib-local.git
+	path = NVT-Lib-local
+	url = https://github.com/vantoan2905/NVT-Lib-local.git
 	branch = dev
 [submodule "ocr_skd"]
-	path = EKE-Skd
-	url = https://github.com/vantoan2905/EKE-Skd.git
+	path = NVT-Skd
+	url = https://github.com/vantoan2905/NVT-Skd.git
 	branch = dev
 [submodule "ocr_api_lib"]
-	path = EKE-Lib-APIs
-	url = https://github.com/vantoan2905/EKE-Lib-APIs.git
+	path = NVT-Lib-APIs
+	url = https://github.com/vantoan2905/NVT-Lib-APIs.git
 	branch = dev
 [submodule "mcp_server"]
-	path = EKE-MCP-Server
-	url = https://github.com/vantoan2905/EKE-MCP-Server.git
+	path = NVT-MCP-Server
+	url = https://github.com/vantoan2905/NVT-MCP-Server.git
 	branch = dev
 [submodule "database"]
-	path = EKE-Infra
-	url = https://github.com/vantoan2905/EKE-Infra.git
+	path = NVT-Infra
+	url = https://github.com/vantoan2905/NVT-Infra.git
 	branch = dev
